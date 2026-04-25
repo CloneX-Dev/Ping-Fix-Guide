@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гайд: Понизить пинг и ускорить Wi‑Fi | ShizzaShop</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 15 L65 40 L85 40 L65 60 L75 85 L50 70 L25 85 L35 60 L15 40 L35 40 Z' fill='%23a78bfa' /%3E%3C/svg%3E">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #05050e;
+            --surface: rgba(18, 16, 34, 0.7);
+            --accent1: #a78bfa;
+            --accent2: #f472b6;
+            --text: #e4e0f7;
+            --text-muted: #9b96bb;
+            --border: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .bg-glow1 {
+            position: absolute;
+            width: 70vw;
+            height: 70vw;
+            background: radial-gradient(circle, rgba(168, 130, 240, 0.12) 0%, transparent 70%);
+            top: -15%;
+            left: -15%;
+            animation: float1 12s ease-in-out infinite;
+        }
+        .bg-glow2 {
+            position: absolute;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(244, 114, 182, 0.08) 0%, transparent 70%);
+            bottom: -10%;
+            right: -10%;
+            animation: float2 10s ease-in-out infinite;
+        }
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse at 50% 50%, black 30%, transparent 70%);
+        }
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(2%, -1%); }
+            66% { transform: translate(-1%, 2%); }
+        }
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(-2%, -1%); }
+            66% { transform: translate(1%, 2%); }
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 8, 20, 0.75);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+        .seller-badge {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--border);
+            border-radius: 3rem;
+            padding: 0.5rem 1.2rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .seller-badge i { color: var(--accent2); margin-right: 5px; }
+
+        .container {
+            width: 100%;
+            padding: 2rem 2rem;
+            flex: 1;
+        }
+
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            transition: 0.3s;
+        }
+        .card:hover {
+            border-color: rgba(168, 130, 240, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid var(--accent1);
+            padding-left: 1.2rem;
+        }
+        .card h3 {
+            font-size: 1.35rem;
+            margin: 1.5rem 0 0.8rem;
+            color: #bbd4ff;
+        }
+        .card p {
+            margin-bottom: 1rem;
+            color: var(--text);
+            max-width: 80ch;
+        }
+        .card ul, .card ol {
+            margin: 0.8rem 0 1.2rem 1.8rem;
+            color: var(--text-muted);
+        }
+        .card li { margin-bottom: 0.6rem; }
+
+        .cmd-block {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 1.2rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            font-family: 'Courier New', monospace;
+            color: #c0b0ff;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .btn {
+            padding: 0.7rem 1.8rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.05);
+            color: var(--text);
+            margin: 0.4rem;
+        }
+        .btn:hover {
+            background: rgba(168, 130, 240, 0.2);
+            border-color: var(--accent1);
+            color: white;
+        }
+
+        .result-bullets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .result-bullet {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .result-bullet i {
+            color: var(--accent1);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+            .card { padding: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-layer">
+    <div class="bg-glow1"></div>
+    <div class="bg-glow2"></div>
+    <div class="bg-grid"></div>
+</div>
+<div class="wrapper">
+    <header class="header">
+        <a href="#" class="logo">Ping Fix Guide</a>
+        <div class="seller-badge">
+            <i class="fas fa-user-circle"></i> Продавец: <strong>ShizzaShop</strong>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Введение -->
+        <div class="card">
+            <h2><i class="fas fa-tachometer-alt"></i> Как понизить пинг и ускорить Wi‑Fi на Windows 10/11</h2>
+            <p>Пошаговый гайд для оптимизации сети: отключение лишних служб, настройка DNS, тюнинг TCP/IP, усиление сигнала Wi‑Fi и многое другое. Всё, что нужно для стабильного интернета в играх и не только.</p>
+        </div>
+
+        <!-- Шаг 1 -->
+        <div class="card">
+            <h2><i class="fas fa-power-off"></i> 1. Отключаем всё лишнее в системе</h2>
+            <h3>Автозагрузка</h3>
+            <p>Нажми <code>Ctrl + Shift + Esc</code> → вкладка <strong>Автозагрузка</strong>. Отключи OneDrive, Epic Games Launcher, Steam, Teams, Discord (если не нужен в фоне).</p>
+            <h3>Фоновые приложения</h3>
+            <p>Открой <code>Win + I</code> → Параметры → Конфиденциальность → Фоновые приложения. Выключи всё, кроме самого необходимого (браузер, антивирус).</p>
+        </div>
+
+        <!-- Шаг 2 -->
+        <div class="card">
+            <h2><i class="fas fa-network-wired"></i> 2. Оптимизация сетевого соединения</h2>
+            <h3>QoS (резервируемая полоса)</h3>
+            <p><code>Win + R</code> → <code>gpedit.msc</code> → Административные шаблоны → Сеть → Планировщик пакетов QoS → <strong>Ограничить резервируемую пропускную способность</strong>. Включи и установи значение <strong>0%</strong>.</p>
+            <h3>Реестр (опционально)</h3>
+            <p><code>Win + R</code> → <code>regedit</code>. Перейди в ветку <code>HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Psched</code>. Создай параметр <strong>DWORD</strong> с именем <code>NonBestEffortLimit</code> и значением <strong>0</strong>.</p>
+        </div>
+
+        <!-- Шаг 3 -->
+        <div class="card">
+            <h2><i class="fas fa-broom"></i> 3. Чистим DNS + тюнинг TCP/IP</h2>
+            <p>Открой командную строку от имени администратора и выполни команды:</p>
+            <div class="cmd-block">
+ipconfig /flushdns
+netsh winsock reset
+netsh int ip reset
+netsh int tcp reset
+netsh interface tcp set global autotuninglevel=normal
+netsh interface tcp set heuristics disabled
+            </div>
+            <p>После выполнения <strong>перезагрузи компьютер</strong>.</p>
+        </div>
+
+        <!-- Шаг 4 -->
+        <div class="card">
+            <h2><i class="fas fa-broadcast-tower"></i> 4. Максимальная мощность Wi‑Fi</h2>
+            <h3>План электропитания</h3>
+            <p><code>Win + X</code> → Параметры электропитания → выбери «Высокая производительность» или «Макс. производительность».</p>
+            <h3>Настройка адаптера</h3>
+            <p><code>Win + R</code> → <code>devmgmt.msc</code> → Сетевой адаптер → твой Wi‑Fi адаптер → <strong>Свойства</strong> → вкладка <strong>Дополнительно</strong>:</p>
+            <ul>
+                <li><strong>Preferred Band</strong> → 5GHz (если поддерживается)</li>
+                <li><strong>Wireless Mode</strong> → выбери 802.11ac или максимальный</li>
+                <li><strong>Transmit Power</strong> → Highest</li>
+                <li><strong>Roaming Aggressiveness</strong> → 1 (lowest) или Medium‑low</li>
+                <li><strong>Channel Width</strong> → Auto или 20/40 MHz</li>
+            </ul>
+        </div>
+
+        <!-- Шаг 5 -->
+        <div class="card">
+            <h2><i class="fas fa-globe"></i> 5. DNS — ускоряем интернет</h2>
+            <p><code>Win + R</code> → <code>ncpa.cpl</code> → ПКМ по Wi‑Fi → Свойства → двойной клик по <strong>IP версии 4 (TCP/IPv4)</strong>. Впиши DNS вручную:</p>
+            <div class="cmd-block">
+Предпочитаемый DNS: 1.1.1.1
+Альтернативный DNS: 8.8.8.8
+            </div>
+            <p>Это Cloudflare + Google — быстро и стабильно.</p>
+        </div>
+
+        <!-- Шаг 6 -->
+        <div class="card">
+            <h2><i class="fas fa-wifi"></i> 6. Роутер: буст FPS и пинг через Wi‑Fi</h2>
+            <p>Зайди в панель управления роутером и проверь настройки:</p>
+            <ul>
+                <li><strong>Канал</strong>: установи вручную 1, 6 или 11 — меньше помех</li>
+                <li><strong>Частота</strong>: 5 GHz всегда быстрее и стабильнее 2.4 GHz</li>
+                <li><strong>Ширина канала</strong>: 40 MHz или 80 MHz</li>
+                <li><strong>QoS (Quality of Service)</strong>: включи и назначь приоритет своему устройству</li>
+            </ul>
+        </div>
+
+        <!-- Шаг 7 -->
+        <div class="card">
+            <h2><i class="fas fa-ping-pong"></i> 7. Пинг не растёт — есть антипинг‑фичи</h2>
+            <p>Используй специализированные программы для оптимизации маршрута:</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1rem 0;">
+                <a href="https://www.exitlag.com" target="_blank" class="btn"><i class="fas fa-external-link-alt"></i> ExitLag</a>
+                <a href="https://noping.com" target="_blank" class="btn"><i class="fas fa-external-link-alt"></i> NoPing</a>
+                <a href="https://one.one.one.one" target="_blank" class="btn"><i class="fas fa-cloud"></i> Cloudflare WARP</a>
+            </div>
+            <p>VPN с оптимизацией (например, Cloudflare WARP) — бесплатно и стабильно.</p>
+        </div>
+
+        <!-- Шаг 8 -->
+        <div class="card">
+            <h2><i class="fas fa-star"></i> 8. Бонус: приложения для реальной оптимизации</h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1rem 0;">
+                <a href="https://www.speedguide.net/downloads.php" target="_blank" class="btn"><i class="fas fa-wrench"></i> TCP Optimizer</a>
+                <a href="https://play.google.com/store/apps/details?id=com.farproc.wifi.analyzer" target="_blank" class="btn"><i class="fas fa-mobile-alt"></i> WiFi Analyzer (Android)</a>
+                <a href="https://adguard-dns.io" target="_blank" class="btn"><i class="fas fa-shield-alt"></i> AdGuard DNS</a>
+            </div>
+            <ul>
+                <li><strong>TCP Optimizer</strong> — точная настройка TCP стека под ваш интернет.</li>
+                <li><strong>WiFi Analyzer</strong> (на телефоне) — покажет перегруженные каналы и поможет выбрать свободный.</li>
+                <li><strong>AdGuard DNS</strong> — ускоряет загрузку сайтов и блокирует рекламу.</li>
+            </ul>
+        </div>
+
+        <!-- Результат -->
+        <div class="card">
+            <h2><i class="fas fa-check-circle"></i> Результат будет такой</h2>
+            <div class="result-bullets">
+                <div class="result-bullet"><i class="fas fa-download"></i> Файлы качаются быстрее</div>
+                <div class="result-bullet"><i class="fas fa-clock"></i> Пинг ниже и стабильнее</div>
+                <div class="result-bullet"><i class="fas fa-wifi"></i> Wi‑Fi ловит стабильнее даже через стенку</div>
+                <div class="result-bullet"><i class="fas fa-gamepad"></i> Игры перестают лагать из‑за сети</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <i class="far fa-copyright"></i> ShizzaShop — профессиональные гайды по оптимизации. Все права защищены.
+        </div>
+    </div>
+</div>
+</body>
+</html>
